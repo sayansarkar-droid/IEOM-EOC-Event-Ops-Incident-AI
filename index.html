@@ -1,0 +1,1141 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IEOM // Integrated Event Operations Management & Real-Time Incident Response System</title>
+  <meta name="description" content="Enterprise Emergency Operations Center (EOC) for institutional events, real-time incident response, crowd telemetry, GIS mapping, and AI risk intelligence." />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- Ambient Futuristic Command Center Background Layer -->
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="ambient-orb orb-1"></div>
+    <div class="ambient-orb orb-2"></div>
+    <div class="ambient-orb orb-3"></div>
+    <div class="ambient-grid"></div>
+  </div>
+
+  <!-- Top Emergency Broadcast Banner (Hidden unless an emergency broadcast is active) -->
+  <div id="emergency-banner" class="emergency-banner hidden" role="alert" aria-live="assertive">
+    <div class="emergency-banner-inner">
+      <span class="pulse-dot danger"></span>
+      <strong id="emergency-banner-tag">EMERGENCY BROADCAST</strong>
+      <span id="emergency-banner-text">All units stand by for priority directive.</span>
+      <button id="dismiss-emergency-banner" class="btn-icon-sm" title="Acknowledge &amp; Dismiss Broadcast" aria-label="Dismiss emergency broadcast">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Application Shell -->
+  <div id="app-shell" class="eoc-shell">
+    <!-- Mobile Sidebar Overlay -->
+    <div id="sidebar-backdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+    <!-- Responsive Left Navigation Sidebar -->
+    <aside id="eoc-sidebar" class="eoc-sidebar" aria-label="Primary Navigation">
+      <div class="sidebar-brand">
+        <div class="brand-emblem" aria-hidden="true">
+          <svg viewBox="0 0 40 40" width="36" height="36" fill="none">
+            <polygon points="20,2 36,10 36,24 20,38 4,24 4,10" stroke="currentColor" stroke-width="2" fill="rgba(100,255,218,0.1)"/>
+            <circle cx="20" cy="20" r="7" stroke="currentColor" stroke-width="1.8"/>
+            <circle cx="20" cy="20" r="2.5" fill="currentColor"/>
+            <line x1="20" y1="6" x2="20" y2="11" stroke="currentColor" stroke-width="1.5"/>
+            <line x1="20" y1="29" x2="20" y2="34" stroke="currentColor" stroke-width="1.5"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-title">IEOM <span class="accent-tag">EOC</span></span>
+          <span class="brand-subtitle">Event Ops &amp; Incident AI</span>
+        </div>
+        <button id="sidebar-close-mobile" class="btn-icon-sm mobile-only" aria-label="Close navigation menu">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Operational Posture Status -->
+      <div class="ops-posture-card neumorph-inset">
+        <div class="ops-posture-row">
+          <span class="status-led live"></span>
+          <span class="ops-posture-label">OPS POSTURE</span>
+          <span id="ops-posture-badge" class="badge badge-warning">ELEVATED</span>
+        </div>
+        <div class="ops-posture-meta">
+          <span>Sync: <strong id="sync-status-text">LIVE 5s</strong></span>
+          <span>SLA: <strong id="ops-sla-rate">96.4%</strong></span>
+        </div>
+      </div>
+
+      <!-- Navigation Links (12 Modules) -->
+      <nav class="sidebar-nav" id="sidebar-nav">
+        <div class="nav-group-label">Command &amp; Operations</div>
+        <button class="nav-item active" data-view="dashboard">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+          <span class="nav-label">Executive Command</span>
+        </button>
+        <button class="nav-item" data-view="events">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7h18M3 12h18M3 17h18"/><circle cx="7" cy="7" r="1.5" fill="currentColor"/><circle cx="15" cy="12" r="1.5" fill="currentColor"/><circle cx="10" cy="17" r="1.5" fill="currentColor"/></svg>
+          <span class="nav-label">Event Monitoring</span>
+          <span class="nav-pill info" id="nav-badge-events">6</span>
+        </button>
+        <button class="nav-item" data-view="incidents">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3L2 20h20L12 3z"/><line x1="12" y1="9" x2="12" y2="14"/><circle cx="12" cy="17" r="1" fill="currentColor"/></svg>
+          <span class="nav-label">Incident Management</span>
+          <span class="nav-pill danger" id="nav-badge-incidents">0</span>
+        </button>
+        <button class="nav-item" data-view="emergency">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4"/><circle cx="12" cy="12" r="4"/></svg>
+          <span class="nav-label">Emergency Response</span>
+        </button>
+
+        <div class="nav-group-label">Field &amp; Intelligence</div>
+        <button class="nav-item" data-view="crowd">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="7" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M15 20c0-2.5 1.8-4.5 4-4.8"/></svg>
+          <span class="nav-label">Crowd Management</span>
+        </button>
+        <button class="nav-item" data-view="map">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="3,6 9,3 15,6 21,3 21,18 15,21 9,18 3,21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
+          <span class="nav-label">GIS &amp; Smart Map</span>
+        </button>
+        <button class="nav-item" data-view="ai-risk">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2a7 7 0 0 1 7 7c0 2.7-1.5 5-3.8 6.2L15 19H9l-.2-3.8A7 7 0 0 1 12 2z"/><line x1="9" y1="22" x2="15" y2="22"/></svg>
+          <span class="nav-label">AI Risk Intelligence</span>
+        </button>
+        <button class="nav-item" data-view="resources">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="7" width="14" height="10" rx="2"/><path d="M16 10h4l2 3v4h-6"/><circle cx="6.5" cy="18.5" r="1.5"/><circle cx="18.5" cy="18.5" r="1.5"/></svg>
+          <span class="nav-label">Resource Management</span>
+        </button>
+
+        <div class="nav-group-label">Comms &amp; Governance</div>
+        <button class="nav-item" data-view="comms">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+          <span class="nav-label">Communication Hub</span>
+        </button>
+        <button class="nav-item" data-view="analytics">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          <span class="nav-label">Analytics &amp; Reports</span>
+        </button>
+        <button class="nav-item" data-view="notifications">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <span class="nav-label">Notification Center</span>
+          <span class="nav-pill warning" id="nav-badge-notifs">0</span>
+        </button>
+        <button class="nav-item" data-view="users">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2l7 4v6c0 5-3.5 9-7 10-3.5-1-7-5-7-10V6l7-4z"/><circle cx="12" cy="10" r="2.5"/><path d="M8.5 16c.8-1.5 2-2.2 3.5-2.2s2.7.7 3.5 2.2"/></svg>
+          <span class="nav-label">User &amp; Role Access</span>
+        </button>
+      </nav>
+
+      <!-- Sidebar Footer -->
+      <div class="sidebar-footer">
+        <div class="operator-card glass-subtle">
+          <div class="operator-avatar" id="sidebar-role-initials">IC</div>
+          <div class="operator-info">
+            <div class="operator-name" id="sidebar-operator-name">Cmdr. Elena Vance</div>
+            <div class="operator-role" id="sidebar-operator-role">Incident Commander</div>
+          </div>
+        </div>
+        <div class="sidebar-telemetry">
+          <span class="mono-xs">EOC-NODE-01</span>
+          <span class="mono-xs" id="sidebar-uptime">UP 14:22:08</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Operations Workspace -->
+    <div class="eoc-main">
+      <!-- Top Command Header -->
+      <header class="eoc-topbar glass-panel">
+        <div class="topbar-left">
+          <button id="sidebar-toggle-mobile" class="btn-icon mobile-only" aria-label="Open navigation menu">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <button id="sidebar-collapse-desktop" class="btn-icon desktop-only" title="Toggle compact sidebar" aria-label="Toggle compact sidebar">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="9" y1="4" x2="9" y2="20"/></svg>
+          </button>
+          <div class="topbar-title-group">
+            <h1 id="active-view-title">Executive Command Dashboard</h1>
+            <div class="topbar-subtitle">
+              <span id="active-view-breadcrumb">Integrated Event Operations Management // Real-Time Telemetry</span>
+              <span class="sep">&bull;</span>
+              <span id="live-clock" class="mono-xs">--:--:--</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="topbar-center">
+          <div class="global-search-wrap neumorph-inset">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="search" id="global-search-input" placeholder="Search incidents, events, zones, units (Ctrl+K)..." autocomplete="off" />
+            <kbd class="kbd-hint">/</kbd>
+            <div id="global-search-results" class="search-dropdown glass-panel hidden" role="listbox"></div>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <!-- Simulation Live Toggle & 5s Ticker -->
+          <button id="btn-toggle-sim" class="sim-pill active" title="Toggle 5-second real-time simulation">
+            <span class="pulse-dot success" id="sim-pulse-dot"></span>
+            <span id="sim-status-label">LIVE</span>
+            <span class="mono-xs" id="sim-countdown">5s</span>
+          </button>
+
+          <!-- Quick Action Buttons -->
+          <button id="btn-quick-incident" class="btn btn-primary btn-sm" title="Log new incident">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <span>Incident</span>
+          </button>
+          <button id="btn-simulate-drill" class="btn btn-outline btn-sm" title="Trigger simulated dynamic incident">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            <span class="hide-md">Sim Alert</span>
+          </button>
+          <button id="btn-quick-broadcast" class="btn btn-danger btn-sm" title="Issue Emergency Broadcast">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><line x1="12" y1="2" x2="12" y2="4"/></svg>
+            <span class="hide-md">Broadcast</span>
+          </button>
+
+          <!-- Role Switcher -->
+          <select id="active-role-select" class="role-select" aria-label="Switch Operator Role" title="Switch Active Operator Role">
+            <option value="Incident Commander">Incident Commander</option>
+            <option value="Administrator">Administrator</option>
+            <option value="Security Officer">Security Officer</option>
+            <option value="Medical Officer">Medical Officer</option>
+            <option value="Event Manager">Event Manager</option>
+            <option value="Technical Support">Technical Support</option>
+          </select>
+
+          <!-- Dark/Light Theme Toggle -->
+          <button id="btn-theme-toggle" class="btn-icon" title="Switch Dark / Light Mode" aria-label="Toggle Dark or Light Mode">
+            <svg id="icon-sun" class="hidden" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+            <svg id="icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          </button>
+
+          <!-- Notification Drawer Trigger -->
+          <button id="btn-open-notifs" class="btn-icon notif-trigger" title="Open Smart Notification Center" aria-label="Notifications">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            <span id="topbar-notif-badge" class="notif-dot-count">0</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Module Views Container -->
+      <main class="eoc-stage" id="eoc-stage">
+
+        <!-- ============================================================
+             MODULE 1: EXECUTIVE COMMAND DASHBOARD
+             ============================================================ -->
+        <section id="view-dashboard" class="eoc-view active" aria-label="Executive Command Dashboard">
+          <!-- KPI Telemetry Strip (9 Core Executive Metrics) -->
+          <div class="kpi-grid" id="dashboard-kpi-grid">
+            <article class="kpi-card glass-panel" data-nav="events">
+              <div class="kpi-header">
+                <span class="kpi-label">Active Events</span>
+                <span class="kpi-icon info"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/></svg></span>
+              </div>
+              <div class="kpi-value" id="kpi-active-events">6</div>
+              <div class="kpi-foot"><span class="trend up" id="kpi-events-sub">224.8k total attendees</span></div>
+            </article>
+
+            <article class="kpi-card glass-panel" data-nav="incidents">
+              <div class="kpi-header">
+                <span class="kpi-label">Active Incidents</span>
+                <span class="kpi-icon warning"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3L2 20h20L12 3z"/></svg></span>
+              </div>
+              <div class="kpi-value" id="kpi-incident-count">0</div>
+              <div class="kpi-foot"><span class="trend" id="kpi-incident-sub">0 resolved today</span></div>
+            </article>
+
+            <article class="kpi-card glass-panel kpi-critical-card" data-nav="notifications">
+              <div class="kpi-header">
+                <span class="kpi-label">Critical Alerts</span>
+                <span class="pulse-dot danger"></span>
+              </div>
+              <div class="kpi-value text-danger" id="kpi-critical-alerts">0</div>
+              <div class="kpi-foot"><span class="trend down" id="kpi-critical-sub">Immediate triage</span></div>
+            </article>
+
+            <article class="kpi-card glass-panel" data-nav="resources">
+              <div class="kpi-header">
+                <span class="kpi-label">Resource Availability</span>
+                <span class="kpi-icon accent"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg></span>
+              </div>
+              <div class="kpi-value"><span id="kpi-resource-avail">78</span><small>%</small></div>
+              <div class="kpi-foot"><span class="trend up" id="kpi-resource-sub">Fleet &amp; gear ready</span></div>
+            </article>
+
+            <article class="kpi-card glass-panel" data-nav="emergency">
+              <div class="kpi-header">
+                <span class="kpi-label">Staff Deployed</span>
+                <span class="kpi-icon success"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="7" r="4"/><path d="M5.5 21a6.5 6.5 0 0 1 13 0"/></svg></span>
+              </div>
+              <div class="kpi-value" id="kpi-staff-deployed">312</div>
+              <div class="kpi-foot"><span class="trend" id="kpi-staff-sub">of 380 personnel</span></div>
+            </article>
+
+            <article class="kpi-card glass-panel" data-nav="emergency">
+              <div class="kpi-header">
+                <span class="kpi-label">Avg Response Time</span>
+                <span class="kpi-icon accent"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg></span>
+              </div>
+              <div class="kpi-value mono-num" id="kpi-response-time">02:48</div>
+              <div class="kpi-foot"><span class="trend up">Target SLA &lt; 04:00</span></div>
+            </article>
+
+            <article class="kpi-card glass-panel" data-nav="crowd">
+              <div class="kpi-header">
+                <span class="kpi-label">Crowd Density</span>
+                <span class="kpi-icon warning"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="7" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/></svg></span>
+              </div>
+              <div class="kpi-value"><span id="kpi-crowd-density">74</span><small>%</small></div>
+              <div class="kpi-foot"><span class="trend" id="kpi-crowd-sub">Peak: Main Arena</span></div>
+            </article>
+
+            <article class="kpi-card glass-panel">
+              <div class="kpi-header">
+                <span class="kpi-label">Weather Telemetry</span>
+                <span class="kpi-icon info"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg></span>
+              </div>
+              <div class="kpi-value" id="kpi-weather-temp">26&deg;C</div>
+              <div class="kpi-foot"><span class="trend" id="kpi-weather-sub">Clear &bull; Wind 14 km/h</span></div>
+            </article>
+
+            <article class="kpi-card glass-panel kpi-health-card" data-nav="ai-risk">
+              <div class="kpi-header">
+                <span class="kpi-label">Event Health Score</span>
+                <span class="kpi-icon success"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></span>
+              </div>
+              <div class="kpi-value text-accent"><span id="kpi-health-score">91</span><small>/100</small></div>
+              <div class="kpi-foot"><span class="trend up" id="kpi-health-sub">Nominal Ops</span></div>
+            </article>
+          </div>
+
+          <!-- Primary Dashboard Grid: Gauges, Radar, Heatmap, Readiness -->
+          <div class="dashboard-grid-main">
+            <!-- Widget: Emergency Response Gauge + Operational Readiness Score -->
+            <div class="card glass-panel widget-gauges">
+              <div class="card-header">
+                <div>
+                  <h3>Emergency Response &amp; Readiness</h3>
+                  <p class="card-sub">Live SLA Gauge &amp; Operational Readiness Index</p>
+                </div>
+                <span class="badge badge-accent">REAL-TIME</span>
+              </div>
+              <div class="dual-gauge-wrap">
+                <div class="gauge-box">
+                  <canvas id="canvas-response-gauge" width="220" height="150" aria-label="Emergency Response Gauge"></canvas>
+                  <div class="gauge-caption">
+                    <strong>Emergency Response Gauge</strong>
+                    <span id="gauge-response-meta">Avg Dispatch: 02m 48s</span>
+                  </div>
+                </div>
+                <div class="gauge-box">
+                  <canvas id="canvas-readiness-gauge" width="220" height="150" aria-label="Operational Readiness Score"></canvas>
+                  <div class="gauge-caption">
+                    <strong>Operational Readiness Score</strong>
+                    <span id="gauge-readiness-meta">All 4 Response Wings Armed</span>
+                  </div>
+                </div>
+              </div>
+              <!-- Resource Utilization Meter -->
+              <div class="sub-widget-divider"></div>
+              <div class="sub-widget-head">
+                <h4>Resource Utilization Meter</h4>
+                <button class="btn-link" data-nav-jump="resources">Manage Fleet &rarr;</button>
+              </div>
+              <div id="dashboard-resource-meters" class="meter-stack"></div>
+            </div>
+
+            <!-- Widget: Crowd Density Radar -->
+            <div class="card glass-panel widget-radar">
+              <div class="card-header">
+                <div>
+                  <h3>Crowd Density Radar</h3>
+                  <p class="card-sub">Multi-sector occupancy &amp; threshold sweep</p>
+                </div>
+                <button class="btn-link" data-nav-jump="crowd">Crowd Ops &rarr;</button>
+              </div>
+              <div class="canvas-center">
+                <canvas id="canvas-crowd-radar" width="320" height="260" aria-label="Crowd Density Radar Chart"></canvas>
+              </div>
+              <div id="radar-zone-legend" class="mini-pill-grid"></div>
+            </div>
+
+            <!-- Widget: Incident Heatmap -->
+            <div class="card glass-panel widget-heatmap">
+              <div class="card-header">
+                <div>
+                  <h3>Incident Heatmap</h3>
+                  <p class="card-sub">Zone &times; Threat Vector intensity matrix</p>
+                </div>
+                <button class="btn-link" data-nav-jump="incidents">Full Matrix &rarr;</button>
+              </div>
+              <div id="dashboard-incident-heatmap" class="heatmap-matrix"></div>
+              <div class="heatmap-legend">
+                <span>Low</span>
+                <span class="hm-scale"><i></i><i></i><i></i><i></i><i></i></span>
+                <span>Critical Hotspot</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Secondary Dashboard Row: Event Status Overview, Alert Timeline, Live Activity Feed -->
+          <div class="dashboard-grid-bottom">
+            <!-- Event Status Overview -->
+            <div class="card glass-panel">
+              <div class="card-header">
+                <div>
+                  <h3>Event Status Overview</h3>
+                  <p class="card-sub">Institutional venues under active telemetry</p>
+                </div>
+                <button class="btn-link" data-nav-jump="events">All Events &rarr;</button>
+              </div>
+              <div id="dashboard-event-overview" class="event-mini-list"></div>
+            </div>
+
+            <!-- Alert Timeline -->
+            <div class="card glass-panel">
+              <div class="card-header">
+                <div>
+                  <h3>Alert Timeline</h3>
+                  <p class="card-sub">Chronological escalation &amp; warning pulse</p>
+                </div>
+                <button class="btn-link" data-nav-jump="notifications">All Alerts &rarr;</button>
+              </div>
+              <div id="dashboard-alert-timeline" class="timeline-feed"></div>
+            </div>
+
+            <!-- Live Activity Feed -->
+            <div class="card glass-panel">
+              <div class="card-header">
+                <div>
+                  <h3>Live Activity Feed</h3>
+                  <p class="card-sub">Automated EOC dispatch &amp; telemetry log</p>
+                </div>
+                <span class="badge badge-info"><span class="pulse-dot info"></span> STREAMING</span>
+              </div>
+              <div id="dashboard-activity-feed" class="activity-stream"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================================
+             MODULE 2: EVENT MONITORING CENTER
+             ============================================================ -->
+        <section id="view-events" class="eoc-view" aria-label="Event Monitoring Center">
+          <div class="module-toolbar glass-panel">
+            <div class="toolbar-filters">
+              <select id="filter-event-category" class="form-control">
+                <option value="all">All Event Categories</option>
+                <option value="University Festival">University Festival</option>
+                <option value="Government Program">Government Program</option>
+                <option value="International Conference">International Conference</option>
+                <option value="Sports Tournament">Sports Tournament</option>
+                <option value="Exhibition">Exhibition</option>
+                <option value="Cultural Event">Cultural Event</option>
+              </select>
+              <select id="filter-event-risk" class="form-control">
+                <option value="all">All Risk Levels</option>
+                <option value="Low">Low Risk</option>
+                <option value="Moderate">Moderate Risk</option>
+                <option value="High">High Risk</option>
+                <option value="Critical">Critical Risk</option>
+              </select>
+            </div>
+            <div class="toolbar-actions">
+              <button id="btn-new-event" class="btn btn-primary btn-sm">+ Register Monitored Event</button>
+            </div>
+          </div>
+
+          <div class="split-2col-wide">
+            <div id="events-card-grid" class="events-grid"></div>
+            <div class="card glass-panel">
+              <div class="card-header">
+                <div>
+                  <h3>Attendance &amp; Capacity Analytics</h3>
+                  <p class="card-sub">Live headcount vs venue ceiling</p>
+                </div>
+              </div>
+              <canvas id="canvas-event-attendance" width="460" height="260"></canvas>
+              <div id="selected-event-detail" class="inspector-box neumorph-inset">
+                <p class="muted">Select any event card to inspect operational health breakdown and zone posture.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================================
+             MODULE 3: REAL-TIME INCIDENT MANAGEMENT
+             ============================================================ -->
+        <section id="view-incidents" class="eoc-view" aria-label="Real-Time Incident Management">
+          <div class="module-toolbar glass-panel">
+            <div class="toolbar-filters">
+              <select id="filter-inc-severity" class="form-control">
+                <option value="all">All Severities</option>
+                <option value="Critical">Critical</option>
+                <option value="High">High</option>
+                <option value="Medium">Medium</option>
+                <option value="Low">Low</option>
+              </select>
+              <select id="filter-inc-status" class="form-control">
+                <option value="all">All Statuses</option>
+                <option value="Reported">Reported</option>
+                <option value="Dispatched">Dispatched</option>
+                <option value="On-Scene">On-Scene</option>
+                <option value="Escalated">Escalated</option>
+                <option value="Resolved">Resolved</option>
+              </select>
+              <input type="text" id="filter-inc-search" class="form-control" placeholder="Filter by ID, zone, title..." />
+            </div>
+            <div class="toolbar-actions">
+              <button id="btn-create-incident-view" class="btn btn-primary btn-sm">+ Create Incident</button>
+            </div>
+          </div>
+
+          <div class="incident-stats-strip" id="incident-severity-strip"></div>
+
+          <div class="split-2col-wide">
+            <div class="card glass-panel">
+              <div class="card-header">
+                <div>
+                  <h3>Active &amp; Historical Incident Queue</h3>
+                  <p class="card-sub">Click any incident to open timeline, escalation &amp; assignment controls</p>
+                </div>
+              </div>
+              <div class="table-responsive">
+                <table class="eoc-table" id="incidents-table">
+                  <thead>
+                    <tr>
+                      <th>ID</th>
+                      <th>Incident &amp; Event</th>
+                      <th>Zone</th>
+                      <th>Severity</th>
+                      <th>Status</th>
+                      <th>Assigned Unit</th>
+                      <th>Elapsed</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="incidents-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card glass-panel">
+              <div class="card-header">
+                <div>
+                  <h3>Sector Incident Heatmap</h3>
+                  <p class="card-sub">Category concentration across active zones</p>
+                </div>
+              </div>
+              <div id="incidents-module-heatmap" class="heatmap-matrix"></div>
+              <div class="sub-widget-divider"></div>
+              <h4>Escalation Protocol Summary</h4>
+              <div id="escalation-workflow-box" class="workflow-steps">
+                <div class="wf-step"><span class="wf-num">1</span><div><strong>Auto-Triage</strong><small>Severity classified &amp; SLA clock started</small></div></div>
+                <div class="wf-step"><span class="wf-num">2</span><div><strong>Unit Dispatch</strong><small>Nearest Fire/Med/Sec/Tech team routed</small></div></div>
+                <div class="wf-step"><span class="wf-num">3</span><div><strong>Cmd Escalation</strong><small>Over-SLA or Critical auto-flags Commander</small></div></div>
+                <div class="wf-step"><span class="wf-num">4</span><div><strong>Resolution Audit</strong><small>After-action timestamp &amp; log archived</small></div></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================================
+             MODULE 4: EMERGENCY RESPONSE COORDINATION
+             ============================================================ -->
+        <section id="view-emergency" class="eoc-view" aria-label="Emergency Response Coordination">
+          <div class="teams-4grid" id="emergency-teams-grid"></div>
+
+          <div class="split-2col">
+            <!-- Emergency Dispatch Console -->
+            <div class="card glass-panel">
+              <div class="card-header">
+                <div>
+                  <h3>Rapid Emergency Dispatch Console</h3>
+                  <p class="card-sub">Assign tactical units &amp; vehicles to active incidents</p>
+                </div>
+                <span class="badge badge-danger">DISPATCH READY</span>
+              </div>
+              <form id="emergency-dispatch-form" class="eoc-form">
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="dispatch-incident-select">Target Active Incident</label>
+                    <select id="dispatch-incident-select" class="form-control" required></select>
+                  </div>
+                  <div class="form-group">
+                    <label for="dispatch-team-select">Response Team</label>
+                    <select id="dispatch-team-select" class="form-control" required></select>
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="dispatch-vehicle-select">Support Vehicle / Asset</label>
+                    <select id="dispatch-vehicle-select" class="form-control"></select>
+                  </div>
+                  <div class="form-group">
+                    <label for="dispatch-priority-select">Dispatch Priority</label>
+                    <select id="dispatch-priority-select" class="form-control">
+                      <option value="Code 3 - Lights & Sirens">Code 3 &mdash; Immediate Emergency</option>
+                      <option value="Code 2 - Urgent">Code 2 &mdash; Urgent Response</option>
+                      <option value="Code 1 - Routine">Code 1 &mdash; Standby / Assessment</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label for="dispatch-orders">Tactical Orders / Route Directive</label>
+                  <input type="text" id="dispatch-orders" class="form-control" placeholder="e.g., Approach via North Emergency Corridor; stage at Gate B triage..." />
+                </div>
+                <button type="submit" class="btn btn-danger">Execute Emergency Dispatch</button>
+              </form>
+            </div>
+
+            <!-- Active Response Tracking & Live Timer -->
+            <div class="card glass-panel">
+              <div class="card-header">
+                <div>
+                  <h3>Live Response Tracking &amp; Timers</h3>
+                  <p class="card-sub">Real-time stopwatch &amp; ETA telemetry for active dispatches</p>
+                </div>
+              </div>
+              <div id="active-dispatch-list" class="dispatch-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================================
+             MODULE 5: CROWD MANAGEMENT SYSTEM
+             ============================================================ -->
+        <section id="view-crowd" class="eoc-view" aria-label="Crowd Management System">
+          <div class="crowd-summary-bar glass-panel" id="crowd-summary-bar"></div>
+
+          <div class="split-2col">
+            <div class="card glass-panel">
+              <div class="card-header">
+                <div>
+                  <h3>Zone Capacity &amp; Density Monitoring</h3>
+                  <p class="card-sub">Live occupancy bars with automated congestion flags</p>
+                </div>
+                <button id="btn-evacuation-drill" class="btn btn-warning btn-sm">Simulate Evacuation Readiness</button>
+              </div>
+              <div id="crowd-zones-list" class="crowd-zones-grid"></div>
+            </div>
+
+            <div class="card glass-panel">
+              <div class="card-header">
+                <div>
+                  <h3>Entry / Exit Flow &amp; Crowd Risk Prediction</h3>
+                  <p class="card-sub">Real-time gate throughput (pax/min) &amp; 60-min forecast</p>
+                </div>
+              </div>
+              <canvas id="canvas-crowd-flow" width="520" height="250"></canvas>
+              <div class="sub-widget-divider"></div>
+              <div class="evac-readiness-box" id="evac-readiness-box"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================================
+             MODULE 6: COMMUNICATION HUB
+             ============================================================ -->
+        <section id="view-comms" class="eoc-view" aria-label="Communication Hub">
+          <div class="comms-layout">
+            <!-- Channels & Public Broadcast -->
+            <div class="card glass-panel comms-channels-col">
+              <div class="card-header">
+                <h3>Tactical Channels</h3>
+              </div>
+              <div id="comms-channel-list" class="channel-list"></div>
+              <div class="sub-widget-divider"></div>
+              <h4>Public Announcements &amp; PA</h4>
+              <form id="public-announcement-form" class="eoc-form compact">
+                <select id="pa-target" class="form-control">
+                  <option value="All Campus PA &amp; Digital Signage">All PA &amp; Digital Signage</option>
+                  <option value="Main Arena &amp; Gates">Main Arena &amp; Gates</option>
+                  <option value="SMS / Attendee Mobile Push">Attendee Mobile Alert</option>
+                </select>
+                <textarea id="pa-message" class="form-control" rows="2" placeholder="Compose public advisory..."></textarea>
+                <button type="submit" class="btn btn-primary btn-sm">Issue Public Advisory</button>
+              </form>
+              <div id="pa-log-list" class="pa-log-list"></div>
+            </div>
+
+            <!-- Team Messaging Thread -->
+            <div class="card glass-panel comms-chat-col">
+              <div class="card-header">
+                <div>
+                  <h3 id="comms-active-channel-title">Command Net // Channel #1</h3>
+                  <p class="card-sub" id="comms-active-channel-sub">Encrypted EOC Cross-Department Frequency</p>
+                </div>
+                <span class="badge badge-success">ENCRYPTED</span>
+              </div>
+              <div id="comms-message-feed" class="comms-feed"></div>
+              <form id="comms-send-form" class="comms-composer">
+                <select id="comms-priority-tag" class="form-control" style="max-width:130px;">
+                  <option value="INFO">Routine</option>
+                  <option value="WARNING">Priority</option>
+                  <option value="CRITICAL">Flash / Urgent</option>
+                </select>
+                <input type="text" id="comms-message-input" class="form-control" placeholder="Transmit message to active channel..." required />
+                <button type="submit" class="btn btn-primary">Transmit</button>
+              </form>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================================
+             MODULE 7: RESOURCE MANAGEMENT
+             ============================================================ -->
+        <section id="view-resources" class="eoc-view" aria-label="Resource Management">
+          <div class="split-2col">
+            <div class="card glass-panel">
+              <div class="card-header">
+                <div>
+                  <h3>Fleet &amp; Vehicle Tracking</h3>
+                  <p class="card-sub">Live status, fuel/battery, and zone assignment</p>
+                </div>
+              </div>
+              <div class="table-responsive">
+                <table class="eoc-table">
+                  <thead>
+                    <tr><th>Unit ID</th><th>Type</th><th>Zone</th><th>Fuel/Batt</th><th>Status</th><th>Action</th></tr>
+                  </thead>
+                  <tbody id="vehicles-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card glass-panel">
+              <div class="card-header">
+                <div>
+                  <h3>Equipment &amp; Inventory Monitoring</h3>
+                  <p class="card-sub">Critical field assets &amp; stock thresholds</p>
+                </div>
+              </div>
+              <div id="equipment-inventory-grid" class="inventory-grid"></div>
+            </div>
+          </div>
+
+          <div class="card glass-panel" style="margin-top:1rem;">
+            <div class="card-header">
+              <div>
+                <h3>Personnel Deployment Roster</h3>
+                <p class="card-sub">Cross-functional shift allocation &amp; standby readiness</p>
+              </div>
+            </div>
+            <div id="personnel-roster-grid" class="personnel-grid"></div>
+          </div>
+        </section>
+
+        <!-- ============================================================
+             MODULE 8: GIS & SMART MAP MODULE
+             ============================================================ -->
+        <section id="view-map" class="eoc-view" aria-label="GIS and Smart Map Module">
+          <div class="map-workspace">
+            <div class="card glass-panel map-canvas-card">
+              <div class="card-header">
+                <div>
+                  <h3>Interactive Campus &amp; Event Tactical GIS</h3>
+                  <p class="card-sub">Live tracking of incidents, patrol teams, corridors &amp; evacuation zones</p>
+                </div>
+                <div class="map-controls">
+                  <button id="map-zoom-in" class="btn btn-outline btn-xs" title="Zoom In">+</button>
+                  <button id="map-zoom-out" class="btn btn-outline btn-xs" title="Zoom Out">&minus;</button>
+                  <button id="map-reset" class="btn btn-outline btn-xs">Reset View</button>
+                </div>
+              </div>
+
+              <!-- GIS Layer Toggle Bar -->
+              <div class="map-layer-bar">
+                <label class="toggle-chip"><input type="checkbox" id="layer-incidents" checked /> <span>Incidents</span></label>
+                <label class="toggle-chip"><input type="checkbox" id="layer-teams" checked /> <span>Response Teams</span></label>
+                <label class="toggle-chip"><input type="checkbox" id="layer-routes" checked /> <span>Emergency Routes</span></label>
+                <label class="toggle-chip"><input type="checkbox" id="layer-restricted" checked /> <span>Restricted Areas</span></label>
+                <label class="toggle-chip"><input type="checkbox" id="layer-evac" checked /> <span>Evacuation Zones</span></label>
+              </div>
+
+              <!-- Interactive Tactical SVG Map -->
+              <div class="gis-viewport" id="gis-viewport">
+                <svg id="gis-svg-map" viewBox="0 0 1000 600" role="img" aria-label="Interactive Event Campus GIS Map"></svg>
+              </div>
+            </div>
+
+            <!-- Map Inspector Sidebar -->
+            <div class="card glass-panel map-inspector-card">
+              <div class="card-header">
+                <h3>Tactical Inspector</h3>
+                <span class="badge badge-accent">GIS LIVE</span>
+              </div>
+              <div id="map-inspector-body" class="inspector-box">
+                <p class="muted">Click any zone, pulsing incident beacon, or moving team marker on the map to inspect telemetry and issue quick dispatch.</p>
+              </div>
+              <div class="sub-widget-divider"></div>
+              <h4>Active Map Legend</h4>
+              <ul class="map-legend-list">
+                <li><span class="dot danger"></span> Critical / High Incident</li>
+                <li><span class="dot warning"></span> Medium Incident / Congestion</li>
+                <li><span class="dot accent"></span> Medical / Fire / Security Units</li>
+                <li><span class="dot info"></span> Primary Emergency Corridor</li>
+                <li><span class="dot success"></span> Evacuation Muster Point</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================================
+             MODULE 9: AI RISK INTELLIGENCE CENTER
+             ============================================================ -->
+        <section id="view-ai-risk" class="eoc-view" aria-label="AI Risk Intelligence Center">
+          <div class="split-2col">
+            <div class="card glass-panel">
+              <div class="card-header">
+                <div>
+                  <h3>Incident Probability &amp; Risk Prediction Engine</h3>
+                  <p class="card-sub">Multi-factor neural scoring across crowd, weather &amp; telemetry</p>
+                </div>
+                <span class="badge badge-accent">AI ENGINE ACTIVE</span>
+              </div>
+              <div id="ai-risk-scores-grid" class="ai-scores-grid"></div>
+              <div class="sub-widget-divider"></div>
+              <h4>60-Minute Crowd &amp; Threat Forecast</h4>
+              <canvas id="canvas-ai-forecast" width="520" height="220"></canvas>
+            </div>
+
+            <div class="card glass-panel">
+              <div class="card-header">
+                <div>
+                  <h3>Threat Detection &amp; Safety Recommendations</h3>
+                  <p class="card-sub">Predictive early warnings &amp; one-click automated mitigations</p>
+                </div>
+              </div>
+              <div id="ai-threats-list" class="ai-threat-feed"></div>
+              <div class="sub-widget-divider"></div>
+              <h4>Prescriptive Safety Mitigations</h4>
+              <div id="ai-recommendations-list" class="ai-recs-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================================
+             MODULE 10: ANALYTICS & REPORTING
+             ============================================================ -->
+        <section id="view-analytics" class="eoc-view" aria-label="Analytics and Reporting">
+          <div class="module-toolbar glass-panel">
+            <div class="toolbar-filters">
+              <span class="badge badge-success">Event Success Index: <strong id="analytics-esi-score">93.4</strong>/100</span>
+              <span class="badge badge-info">SLA Compliance: <strong id="analytics-sla-pct">96.4%</strong></span>
+            </div>
+            <div class="toolbar-actions">
+              <button id="btn-export-csv" class="btn btn-outline btn-sm">Export Incidents CSV</button>
+              <button id="btn-export-json" class="btn btn-outline btn-sm">Export Telemetry JSON</button>
+              <button id="btn-export-report" class="btn btn-primary btn-sm">Generate Situation Report</button>
+            </div>
+          </div>
+
+          <div class="split-2col">
+            <div class="card glass-panel">
+              <div class="card-header">
+                <div>
+                  <h3>Incident Statistics by Category &amp; Severity</h3>
+                  <p class="card-sub">Operational distribution across active monitoring window</p>
+                </div>
+              </div>
+              <canvas id="canvas-analytics-incidents" width="520" height="260"></canvas>
+            </div>
+            <div class="card glass-panel">
+              <div class="card-header">
+                <div>
+                  <h3>Response Time &amp; Performance Trend</h3>
+                  <p class="card-sub">Actual response vs 4.0 min institutional SLA</p>
+                </div>
+              </div>
+              <canvas id="canvas-analytics-response" width="520" height="260"></canvas>
+            </div>
+          </div>
+
+          <div class="card glass-panel" style="margin-top:1rem;">
+            <div class="card-header">
+              <div>
+                <h3>Operational Performance KPIs &amp; Event Success Index</h3>
+                <p class="card-sub">Executive audit benchmarks</p>
+              </div>
+            </div>
+            <div id="analytics-kpi-benchmarks" class="benchmarks-grid"></div>
+          </div>
+        </section>
+
+        <!-- ============================================================
+             MODULE 11: SMART NOTIFICATION CENTER
+             ============================================================ -->
+        <section id="view-notifications" class="eoc-view" aria-label="Smart Notification Center">
+          <div class="module-toolbar glass-panel">
+            <div class="toolbar-filters" id="notif-filter-tabs">
+              <button class="filter-tab active" data-notif-filter="all">All Alerts</button>
+              <button class="filter-tab" data-notif-filter="Critical">Critical</button>
+              <button class="filter-tab" data-notif-filter="Emergency">Emergency</button>
+              <button class="filter-tab" data-notif-filter="Escalation">Escalations</button>
+              <button class="filter-tab" data-notif-filter="Warning">Warnings</button>
+              <button class="filter-tab" data-notif-filter="Info">Information</button>
+            </div>
+            <div class="toolbar-actions">
+              <button id="btn-ack-all-notifs" class="btn btn-outline btn-sm">Acknowledge All</button>
+            </div>
+          </div>
+
+          <div class="card glass-panel">
+            <div id="notifications-full-list" class="notif-full-list"></div>
+          </div>
+        </section>
+
+        <!-- ============================================================
+             MODULE 12: USER & ROLE MANAGEMENT
+             ============================================================ -->
+        <section id="view-users" class="eoc-view" aria-label="User and Role Management">
+          <div class="module-toolbar glass-panel">
+            <div class="toolbar-filters">
+              <span class="muted">Active Operator Session: <strong id="users-active-role-label">Incident Commander</strong></span>
+            </div>
+            <div class="toolbar-actions">
+              <button id="btn-add-user" class="btn btn-primary btn-sm">+ Provision Operator</button>
+            </div>
+          </div>
+
+          <div class="split-2col">
+            <div class="card glass-panel">
+              <div class="card-header">
+                <div>
+                  <h3>Authorized EOC Operators</h3>
+                  <p class="card-sub">Click "Assume Role" to test role-based session perspective</p>
+                </div>
+              </div>
+              <div class="table-responsive">
+                <table class="eoc-table">
+                  <thead>
+                    <tr><th>Operator</th><th>Role</th><th>Department</th><th>Status</th><th>Action</th></tr>
+                  </thead>
+                  <tbody id="users-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card glass-panel">
+              <div class="card-header">
+                <div>
+                  <h3>Role-Based Access Control Matrix</h3>
+                  <p class="card-sub">Institutional permission boundaries across 6 command roles</p>
+                </div>
+              </div>
+              <div id="rbac-matrix-container" class="table-responsive"></div>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Slide-Over Quick Notification Drawer -->
+  <aside id="notification-drawer" class="slide-drawer glass-panel" aria-label="Quick Notification Center" aria-hidden="true">
+    <div class="drawer-header">
+      <div>
+        <h3>Smart Notification Center</h3>
+        <span class="card-sub">Real-time operational alerts</span>
+      </div>
+      <div class="drawer-actions">
+        <button id="drawer-ack-all" class="btn btn-outline btn-xs">Mark All Read</button>
+        <button id="drawer-close" class="btn-icon-sm" aria-label="Close notifications">&times;</button>
+      </div>
+    </div>
+    <div id="drawer-notif-list" class="drawer-body"></div>
+  </aside>
+
+  <!-- Modal Backdrop -->
+  <div id="modal-backdrop" class="modal-backdrop hidden" aria-hidden="true"></div>
+
+  <!-- Modal: Create Incident -->
+  <div id="modal-new-incident" class="eoc-modal glass-panel hidden" role="dialog" aria-modal="true" aria-labelledby="modal-inc-title">
+    <div class="modal-header">
+      <h3 id="modal-inc-title">Log New Real-Time Incident</h3>
+      <button class="btn-icon-sm modal-close-btn" aria-label="Close modal">&times;</button>
+    </div>
+    <form id="form-new-incident" class="eoc-form">
+      <div class="form-group">
+        <label for="inc-title">Incident Summary</label>
+        <input type="text" id="inc-title" class="form-control" required placeholder="e.g., Crowd surge at North Turnstile / Heat exhaustion" />
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="inc-event">Associated Event</label>
+          <select id="inc-event" class="form-control" required></select>
+        </div>
+        <div class="form-group">
+          <label for="inc-zone">Campus / Venue Zone</label>
+          <select id="inc-zone" class="form-control" required></select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="inc-category">Category</label>
+          <select id="inc-category" class="form-control">
+            <option value="Medical">Medical</option>
+            <option value="Security">Security</option>
+            <option value="Crowd">Crowd / Congestion</option>
+            <option value="Fire/Hazmat">Fire / Hazmat</option>
+            <option value="Technical">Technical / Power / Comms</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="inc-severity">Severity Classification</label>
+          <select id="inc-severity" class="form-control">
+            <option value="Critical">Critical (Code Red)</option>
+            <option value="High">High (Code Orange)</option>
+            <option value="Medium" selected>Medium (Code Yellow)</option>
+            <option value="Low">Low (Advisory)</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="inc-desc">Situation Details</label>
+        <textarea id="inc-desc" class="form-control" rows="3" placeholder="Provide tactical details, casualties, or immediate hazards..."></textarea>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline modal-close-btn">Cancel</button>
+        <button type="submit" class="btn btn-primary">Log &amp; Trigger Triage</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Modal: Incident Detail / Escalation / Resolution -->
+  <div id="modal-incident-detail" class="eoc-modal modal-lg glass-panel hidden" role="dialog" aria-modal="true">
+    <div class="modal-header">
+      <div>
+        <h3 id="detail-inc-heading">Incident Detail</h3>
+        <span id="detail-inc-meta" class="card-sub"></span>
+      </div>
+      <button class="btn-icon-sm modal-close-btn" aria-label="Close modal">&times;</button>
+    </div>
+    <div id="detail-inc-body" class="modal-body-scroll"></div>
+  </div>
+
+  <!-- Modal: Register New Event -->
+  <div id="modal-new-event" class="eoc-modal glass-panel hidden" role="dialog" aria-modal="true">
+    <div class="modal-header">
+      <h3>Register Institutional Event</h3>
+      <button class="btn-icon-sm modal-close-btn" aria-label="Close modal">&times;</button>
+    </div>
+    <form id="form-new-event" class="eoc-form">
+      <div class="form-group">
+        <label for="evt-name">Event Name</label>
+        <input type="text" id="evt-name" class="form-control" required placeholder="e.g., National Robotics &amp; Space Expo" />
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="evt-category">Category</label>
+          <select id="evt-category" class="form-control">
+            <option value="University Festival">University Festival</option>
+            <option value="Government Program">Government Program</option>
+            <option value="International Conference">International Conference</option>
+            <option value="Sports Tournament">Sports Tournament</option>
+            <option value="Exhibition">Exhibition</option>
+            <option value="Cultural Event">Cultural Event</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="evt-venue">Primary Venue / Zone</label>
+          <input type="text" id="evt-venue" class="form-control" required placeholder="e.g., Central Pavilion" />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="evt-capacity">Max Capacity</label>
+          <input type="number" id="evt-capacity" class="form-control" value="25000" min="500" required />
+        </div>
+        <div class="form-group">
+          <label for="evt-risk">Initial Risk Level</label>
+          <select id="evt-risk" class="form-control">
+            <option value="Low">Low</option>
+            <option value="Moderate" selected>Moderate</option>
+            <option value="High">High</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline modal-close-btn">Cancel</button>
+        <button type="submit" class="btn btn-primary">Activate Monitoring</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Modal: Emergency Broadcast -->
+  <div id="modal-broadcast" class="eoc-modal glass-panel hidden" role="dialog" aria-modal="true">
+    <div class="modal-header">
+      <h3 class="text-danger">Issue EOC Emergency Broadcast</h3>
+      <button class="btn-icon-sm modal-close-btn" aria-label="Close modal">&times;</button>
+    </div>
+    <form id="form-broadcast" class="eoc-form">
+      <div class="form-group">
+        <label for="bc-level">Broadcast Classification</label>
+        <select id="bc-level" class="form-control">
+          <option value="CODE RED // EMERGENCY">CODE RED &mdash; Immediate Life-Safety / Evacuation</option>
+          <option value="CODE AMBER // LOCKDOWN">CODE AMBER &mdash; Perimeter Lockdown / Containment</option>
+          <option value="CODE BLUE // WEATHER">CODE BLUE &mdash; Severe Weather Shelter Protocol</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="bc-message">Directive Message</label>
+        <textarea id="bc-message" class="form-control" rows="3" required placeholder="Specify affected sectors and required response posture..."></textarea>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline modal-close-btn">Cancel</button>
+        <button type="submit" class="btn btn-danger">Transmit Priority Broadcast</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Modal: Provision User -->
+  <div id="modal-new-user" class="eoc-modal glass-panel hidden" role="dialog" aria-modal="true">
+    <div class="modal-header">
+      <h3>Provision EOC Operator</h3>
+      <button class="btn-icon-sm modal-close-btn" aria-label="Close modal">&times;</button>
+    </div>
+    <form id="form-new-user" class="eoc-form">
+      <div class="form-group">
+        <label for="usr-name">Full Name &amp; Title</label>
+        <input type="text" id="usr-name" class="form-control" required placeholder="e.g., Capt. Marcus Reed" />
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="usr-role">Assigned Role</label>
+          <select id="usr-role" class="form-control">
+            <option value="Administrator">Administrator</option>
+            <option value="Incident Commander">Incident Commander</option>
+            <option value="Security Officer">Security Officer</option>
+            <option value="Medical Officer">Medical Officer</option>
+            <option value="Event Manager">Event Manager</option>
+            <option value="Technical Support">Technical Support</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="usr-dept">Department / Wing</label>
+          <input type="text" id="usr-dept" class="form-control" required placeholder="e.g., Tactical Medical Wing" />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline modal-close-btn">Cancel</button>
+        <button type="submit" class="btn btn-primary">Provision Account</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Toast Notification Stack -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- Vanilla ES6+ Modular Scripts (classic defer for full file:// & HTTP compatibility) -->
+  <script defer src="js/data.js"></script>
+  <script defer src="js/charts.js"></script>
+  <script defer src="js/map.js"></script>
+  <script defer src="js/simulation.js"></script>
+  <script defer src="js/app.js"></script>
+</body>
+</html>
+
